@@ -13,15 +13,30 @@ Documentation: https://docs.cabbyhq.com/install
 
 ## Quick start
 
+### Homebrew
+
+```sh
+brew install cabbyhq/tap/cabby
+```
+
+### Debian / Ubuntu package
+
+Debian packages (`amd64` and `arm64`, with a systemd service) are attached to each release:
+
+```sh
+sha256sum -c SHA256SUMS --ignore-missing
+sudo apt install ./cabby_0.8.0_$(dpkg --print-architecture).deb
+```
+
 ### Binary
 
-Builds are available for Linux (x86_64 and arm64, glibc 2.28 or newer) and macOS (Apple
-silicon). Download a tarball and `SHA256SUMS` from
+Builds are available for Linux (`x86_64` and `arm64`, glibc 2.28 or newer) and macOS (Apple
+silicon and Intel). Download a tarball and `SHA256SUMS` from
 https://github.com/cabbyhq/cabby-releases/releases, then:
 
 ```sh
 shasum -a 256 -c SHA256SUMS --ignore-missing
-tar -xzf cabby-0.6.2-x86_64-unknown-linux-gnu.tar.gz
+tar -xzf cabby-0.8.0-x86_64-unknown-linux-gnu.tar.gz
 ./cabby --version
 ./cabby --norpc --public --broadcast_adapter=http
 ```
@@ -32,7 +47,7 @@ The default broadcast adapters are `http,redis`, so a standalone binary needs
 ### Docker
 
 ```sh
-docker run --rm -p 8080:8080 -p 8090:8090 ghcr.io/cabbyhq/cabby:0.6.2 --norpc --public
+docker run --rm -p 127.0.0.1:8080:8080 -p 127.0.0.1:8090:8090 ghcr.io/cabbyhq/cabby:0.8.0 --norpc --public --http_broadcast_host=0.0.0.0
 ```
 
 The image listens on `0.0.0.0` and takes broadcasts over HTTP only, so it runs without Redis. It
@@ -49,7 +64,7 @@ the variables.
 locally. Clients connect to `ws://localhost:8080/cable`. Broadcast to a stream with:
 
 ```sh
-curl -X POST localhost:8090/_broadcast -H 'Content-Type: application/json' \
+curl -X POST http://127.0.0.1:8090/_broadcast -H 'Content-Type: application/json' \
   -d '{"stream":"demo","data":"{\"text\":\"hello\"}"}'
 ```
 
